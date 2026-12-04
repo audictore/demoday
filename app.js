@@ -203,6 +203,8 @@
     setProgram(null); // cada vista elige su carrera en cuanto sabe qué evaluación muestra
     const h = location.hash.replace(/^#\/?/, '');
     const [a, b, c] = h.split('/');
+    const footLogin = document.getElementById('footLogin');
+    if (footLogin) footLogin.hidden = a !== 'e'; // acceso al panel desde las páginas de los jueces
     window.scrollTo(0, 0);
     if (a === 'e' && c) return viewEval(c, b);
     if (a === 'e' && b) return viewEval(b, DEFAULT_EVENT);

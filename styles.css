@@ -376,6 +376,9 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 .theme-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
 .theme-btn svg { width: 18px; height: 18px; flex: none; }
 .theme-btn[data-mode="dark"] .moon, .theme-btn[data-mode="light"] .sun { display: none; }
+.foot-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.login-btn { text-decoration: none; }
+.login-btn[hidden] { display: none; }
 @media (max-width: 520px) {
   .site-footer { padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; font-size: .8rem; }
   .site-footer .logo { width: 40px; }

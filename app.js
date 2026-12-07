@@ -932,18 +932,41 @@
 
   function tabEstadisticas(el) {
     el.innerHTML = `
-      <div class="toolbar"><label class="inline">Ver: <select id="st-sel"></select></label></div>
+      <div class="toolbar">
+        <input class="search" id="st-q" type="search" placeholder="Buscar equipo, etiqueta o integrante…" aria-label="Buscar equipo" value="${esc(state.statQuery || '')}">
+        <label class="inline">Ver: <select id="st-sel"></select></label>
+        <span class="muted st-hint" id="st-hint" aria-live="polite"></span>
+      </div>
       <div id="st-body"></div>`;
-    const sel = $('#st-sel');
+    const sel = $('#st-sel'), q = $('#st-q');
     pentLast = null; radarLast = null; pentToken++; // cada visita a la pestaña vuelve a animar la entrada
-    sel.onchange = () => { state.statTeam = sel.value; pentLast = null; radarLast = null; pentToken++; currentTab.update(); };
+    const show = (id) => { state.statTeam = id; pentLast = null; radarLast = null; pentToken++; currentTab.update(); };
+    sel.onchange = () => show(sel.value);
+    let lastMatches = [];
+    // El buscador filtra la lista; con un solo resultado lo abre de una vez, y Enter abre el primero.
+    q.oninput = () => {
+      state.statQuery = q.value; currentTab.update();
+      if (lastMatches.length === 1 && state.statTeam !== lastMatches[0]) show(lastMatches[0]);
+    };
+    q.onkeydown = (e) => { if (e.key === 'Enter' && lastMatches.length) { e.preventDefault(); show(lastMatches[0]); } };
     return {
       update() {
         const d = derived();
         const cur = state.statTeam || 'global';
-        sel.innerHTML = '<option value="global">Resumen global del evento</option>' +
-          [...d.stats].sort((a, b) => a.team.name.localeCompare(b.team.name)).map((s) => `<option value="${s.team.id}" ${cur === s.team.id ? 'selected' : ''}>${esc(s.team.name)}</option>`).join('');
+        const term = norm(state.statQuery);
+        const sorted = [...d.stats].sort((a, b) => a.team.name.localeCompare(b.team.name));
+        const matches = term ? sorted.filter((s) => norm([s.team.name, s.team.group, s.team.stand, s.team.category, (s.team.members || []).join(' ')].join(' ')).includes(term)) : sorted;
+        lastMatches = matches.map((s) => s.team.id);
+        // El equipo que se está viendo sigue en la lista aunque no coincida, para no cambiar la vista al escribir.
+        const shown = matches.some((s) => s.team.id === cur) || cur === 'global' ? matches : [...matches, ...sorted.filter((s) => s.team.id === cur)];
+        // Cada equipo lleva cuántas evaluaciones tiene, para ubicar en listas largas a los que faltan.
+        // Los textos van en <span> con separador propio: en la lista del sistema se leen como "Nombre · 2 evaluaciones".
+        const evalCount = (n) => (n ? `${n} ${n === 1 ? 'evaluación' : 'evaluaciones'}` : 'Sin evaluar');
+        const sep = '<span class="opt-sep"> · </span>';
+        sel.innerHTML = `<option value="global"><span class="opt-name">Resumen global del evento</span>${sep}<span class="opt-count">${d.global.evaluations} en total</span></option>` +
+          shown.map((s) => `<option value="${s.team.id}" ${cur === s.team.id ? 'selected' : ''}><span class="opt-name">${esc(s.team.name)}</span>${sep}<span class="opt-count${s.n ? '' : ' none'}">${evalCount(s.n)}</span></option>`).join('');
         sel.value = d.stats.some((s) => s.team.id === cur) ? cur : 'global';
+        $('#st-hint').textContent = !term ? '' : matches.length ? `${matches.length} de ${sorted.length} equipos` : 'Ningún equipo coincide';
         $('#st-body').innerHTML = errBanner() + (sel.value === 'global' ? statsGlobalHtml(d) : statsTeamHtml(d, sel.value));
         animatePentagons();
         animateRadar();

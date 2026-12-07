@@ -186,6 +186,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
 .toolbar select, .toolbar .search { width: auto; flex: 1 1 200px; max-width: 340px; }
 .toolbar .search { max-width: 380px; border-radius: 999px; }
 label.inline { display: flex; align-items: center; gap: 12px; font-weight: 600; } label.inline select { min-width: 300px; }
+.st-hint { font-size: .85rem; } .st-hint:empty { display: none; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
 .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px 24px; box-shadow: var(--shadow); }
@@ -616,6 +617,15 @@ h3 .weight { font-size: .78rem; font-weight: 600; color: var(--accent); margin-l
   option:checked { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   option::checkmark { order: 1; margin-left: auto; content: '✓'; color: var(--accent); font-weight: 700; }
   option + option { margin-top: 2px; }
+  /* Conteo de evaluaciones por equipo (Estadísticas): una píldora a la derecha del nombre. */
+  option .opt-name { flex: 1; min-width: 0; }
+  option .opt-sep { display: none; }
+  option .opt-count {
+    flex: none; font-size: .78rem; font-weight: 600; white-space: nowrap; padding: 3px 9px; border-radius: 999px;
+    background: var(--good-soft); color: var(--good);
+  }
+  option .opt-count.none { background: var(--warn-soft); color: var(--warn); }
+  option[value="global"] .opt-count { background: var(--fill-2); color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) { ::picker(select), select::picker-icon { transition: none; } }
 
